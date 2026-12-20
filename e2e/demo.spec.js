@@ -1,0 +1,42 @@
+import { test, expect } from '@playwright/test'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+test.use({ channel: 'chrome' })
+
+for (const width of [375, 1150]) {
+  test('offline board at ' + width + 'px', async ({ page }) => {
+    await page.setViewportSize({ width, height: 810 })
+    await page.goto(pathToFileURL(resolve('public/index.html')).href)
+    await page.getByRole('searchbox').fill('duplicate')
+    await expect(page.locator('section > article')).toHaveCount(1)
+    await page.getByRole('button', { name: 'Reply to Mira' }).click()
+    await expect(page.locator('#body')).toBeFocused()
+    await page.getByLabel('Display name').fill('Alex')
+    await page.locator('#body').fill('<b>Practice</b>')
+    await page.getByRole('button', { name: 'Send reply' }).click()
+    await expect(page.locator('article article').last()).toContainText('<b>Practice</b>')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    await page.reload()
+    await expect(page.locator('article article')).toHaveCount(1)
+  })
+}
+
+test('static demo does not send posts or searches to an API', async ({ page }) => {
+  const unexpected = []
+  await page.route('**/*', async route => {
+    const path = new URL(route.request().url()).pathname
+    if (['/index.html', '/style.css', '/app.js'].includes(path)) {
+      return route.fulfill({ path: resolve('dist' + path) })
+    }
+    unexpected.push(path)
+    await route.abort()
+  })
+  await page.goto('https://demo.invalid/index.html')
+  await page.getByLabel('Display name').fill('Guest')
+  await page.locator('#body').fill('Testing the sample board')
+  await page.locator('#submit').click()
+  await page.getByRole('searchbox').fill('Testing')
+  await expect(page.locator('article')).toHaveText(/Testing the sample board/)
+  expect(unexpected).toEqual([])
+})
