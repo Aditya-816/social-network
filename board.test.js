@@ -79,6 +79,20 @@ async function pages(t, mysql) {
   assert.equal(end.next, null)
   assert.equal((await get('/threads?before=-1')).status, 400)
   assert.equal((await get('/threads?q=' + 'x'.repeat(101))).status, 400)
+
+  // Two replies to one post match the same search: the post is listed once,
+  // with both replies, and nothing else from the board comes with it.
+  const echo = token + ' echo'
+  const echoPath = '/threads?q=' + encodeURIComponent(echo)
+  await post({ author: 'Kim', body: echo })
+  const [echoRoot] = (await (await get(echoPath)).json()).rows
+  await post({ author: 'Kim', body: echo, parent_id: echoRoot.id })
+  await post({ author: 'Kim', body: echo, parent_id: echoRoot.id })
+  const duplicates = await (await get(echoPath)).json()
+  assert.equal(duplicates.rows.length, 3)
+  assert.equal(new Set(duplicates.rows.map(row => row.id)).size, 3)
+  assert.deepEqual(duplicates.rows.filter(row => row.parent_id === null).map(row => row.id), [echoRoot.id])
+  assert.deepEqual(duplicates.rows.filter(row => row.parent_id === echoRoot.id).map(row => row.body), [echo, echo])
 }
 
 test('search keeps threads together and pagination survives new posts', t => pages(t))
