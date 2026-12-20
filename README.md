@@ -24,7 +24,7 @@ SQLite stores messages in `board.sqlite` in the working directory. A warning abo
 
 ## Use MySQL instead
 
-Create an empty local MySQL 8.4 database and a dedicated user with CREATE, REFERENCES, INSERT and SELECT privileges on that database. Set the environment variable `MYSQL_URL` before starting the server. Use the format `mysql://USER:PASSWORD@127.0.0.1:3306/DB_NAME` with URL-encoded credentials. Keep the value out of Git. The app creates its messages table on first start. Switching databases does not copy posts.
+Create an empty local MySQL 8.4 database and a dedicated user with CREATE, REFERENCES, INSERT and SELECT privileges on that database. Set the environment variable `MYSQL_URL` before starting the server. Use the format `mysql://USER:PASSWORD@127.0.0.1:3306/DB_NAME` with URL-encoded credentials. For MySQL password authentication, set `MYSQL_PUBLIC_KEY_FILE` to the path of a trusted copy of the local MySQL server’s `public_key.pem`. Copy it directly from your database installation. Keep credentials out of Git. The app creates its messages table on first start. Switching databases does not copy posts.
 
 ## How it works
 

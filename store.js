@@ -2,7 +2,12 @@ export async function openStore({ mysql, file = 'board.sqlite' } = {}) {
   let query, close
   if (mysql) {
     const { createPool } = await import('mysql2/promise')
-    const pool = createPool(mysql)
+    const options = { uri: mysql }
+    if (process.env.MYSQL_PUBLIC_KEY_FILE) {
+      const { readFileSync } = await import('node:fs')
+      options.serverPublicKey = readFileSync(process.env.MYSQL_PUBLIC_KEY_FILE, 'utf8')
+    }
+    const pool = createPool(options)
     query = async (sql, args = []) => (await pool.execute(sql, args))[0]
     close = () => pool.end()
   } else {
