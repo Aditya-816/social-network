@@ -1,0 +1,38 @@
+name: Board tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+          MYSQL_DATABASE: board_test
+          MYSQL_USER: tester
+          MYSQL_PASSWORD: local_test_only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - name: Read the test database public key directly from its container
+        run: docker exec "${{ job.services.mysql.id }}" cat /var/lib/mysql/public_key.pem > "$RUNNER_TEMP/mysql-public.pem"
+      - run: npm test
+        env:
+          MYSQL_PUBLIC_KEY_FILE: ${{ runner.temp }}/mysql-public.pem
+          TEST_MYSQL_URL: mysql://tester:local_test_only@127.0.0.1:3306/board_test
