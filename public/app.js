@@ -12,6 +12,7 @@ function compose(post) {
 
 function message(post) {
   const item = document.createElement('article')
+  item.id = 'message-' + post.id
   const name = document.createElement('strong')
   const date = document.createElement('small')
   const body = document.createElement('p')
@@ -28,13 +29,46 @@ function message(post) {
   return item
 }
 
-async function refresh() {
-  const request = ++revision
-  try {
-    const response = await fetch('/messages')
+const demo = location.protocol === 'file:'
+const samples = []
+let next = null
+if (demo) {
+  $('header small').textContent = 'Sample data · resets on reload'
+  function sample(author, body, minutes, parent_id = null) {
+    samples.unshift({ id: samples.length + 1, author, body, parent_id,
+      posted_at: new Date(Date.now() - minutes * 60000).toISOString() })
+  }
+  sample('Lee', 'I made a small dataset for SQL practice. Which joins should we cover first?', 90)
+  sample('Mira', 'Anyone up for a database study group on Friday? Bring a query you want to debug.', 35)
+  sample('Sam', 'Count me in! I can bring an example with duplicate rows.', 12, 2)
+}
+
+async function load(term, cursor) {
+  if (!demo) {
+    const params = new URLSearchParams({ q: term })
+    if (cursor) params.set('before', cursor)
+    const response = await fetch('/threads?' + params)
     if (!response.ok) throw new Error()
-    const rows = await response.json()
+    return response.json()
+  }
+  const matches = new Set(samples.filter(row =>
+    [row.author, row.body].some(value => value.toLowerCase().includes(term.toLowerCase()))
+  ).map(row => row.parent_id ?? row.id))
+  const roots = samples.filter(row => !row.parent_id && matches.has(row.id) && (!cursor || row.id < cursor))
+  const ids = new Set(roots.slice(0, 10).map(row => row.id))
+  return { rows: samples.filter(row => ids.has(row.parent_id ?? row.id)),
+    next: roots.length > 10 ? roots[9].id : null }
+}
+
+async function refresh(cursor = null) {
+  const request = ++revision
+  const term = $('#search').value.trim()
+  $('#more').disabled = true
+  try {
+    const { rows, next: following } = await load(term, cursor)
     if (request !== revision) return
+    next = following
+    $('#more').hidden = next === null
     const posts = new Map()
     for (const row of rows) {
       if (row.parent_id === null) posts.set(row.id, message(row))
@@ -42,10 +76,13 @@ async function refresh() {
     for (const row of rows.reverse()) {
       if (row.parent_id !== null) posts.get(row.parent_id)?.append(message(row))
     }
-    $('section').replaceChildren(...posts.values())
-    $('[role=status]').textContent = posts.size ? '' : 'No posts yet. Start the conversation above.'
+    if (!cursor) $('section').replaceChildren()
+    $('section').append(...posts.values())
+    $('[role=status]').textContent = posts.size ? '' : term ? 'No matching conversations.' : 'No posts yet. Start the conversation above.'
   } catch {
     if (request === revision) $('[role=status]').textContent = 'Could not load posts. Try Refresh.'
+  } finally {
+    if (request === revision) $('#more').disabled = false
   }
 }
 
@@ -54,16 +91,28 @@ $('form').onsubmit = async event => {
   const data = { author: $('#author').value, body: $('#body').value, parent_id: parent }
   $('main').inert = true
   try {
-    const response = await fetch('/messages', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
-    })
-    if (!response.ok) {
-      $('[role=status]').textContent = await response.json()
-      return
+    if (demo) {
+      if (!data.author.trim() || !data.body.trim()) {
+        $('[role=status]').textContent = 'Enter a name and a message.'
+        return
+      }
+      samples.unshift({ ...data, id: samples.length + 1, posted_at: new Date().toISOString() })
+    } else {
+      const response = await fetch('/messages', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+      })
+      if (!response.ok) {
+        $('[role=status]').textContent = await response.json()
+        return
+      }
     }
+    $('#search').value = ''
     $('#body').value = ''
     compose(null)
     await refresh()
+    if (data.parent_id && !$('#message-' + data.parent_id) && !$('[role=status]').textContent) {
+      $('[role=status]').textContent = 'Reply saved. Load older posts to see the conversation.'
+    }
   } catch {
     $('[role=status]').textContent = 'Save unconfirmed. Refresh before trying again.'
   } finally {
@@ -72,5 +121,7 @@ $('form').onsubmit = async event => {
 }
 
 $('#cancel').onclick = () => compose(null)
-$('#refresh').onclick = refresh
+$('#refresh').onclick = () => refresh()
+$('#more').onclick = () => refresh(next)
+$('#search').oninput = () => refresh()
 refresh()

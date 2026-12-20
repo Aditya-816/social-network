@@ -59,3 +59,29 @@ test('only local JSON writes and explicit web assets are allowed', async t => {
   assert.equal((await get('/board.sqlite')).status, 404)
   assert.match(await (await get('/')).text(), /Community board/)
 })
+
+async function pages(t, mysql) {
+  const { get, post } = await setup(t, mysql)
+  const token = 'page-' + Date.now()
+  for (let i = 0; i < 11; i++) {
+    assert.equal((await post({ author: token, body: 'Note ' + i })).status, 201)
+  }
+  const path = '/threads?q=' + token
+  const page = await (await get(path)).json()
+  assert.equal(page.rows.length, 10)
+  const target = page.rows[0].id
+  await post({ author: 'Lee', body: token + '%match', parent_id: target })
+  const result = await (await get(path + '%25MATCH')).json()
+  assert.deepEqual(result.rows.map(row => row.parent_id), [target, null])
+  await post({ author: token, body: 'New arrival' })
+  const end = await (await get(path + '&before=' + page.next)).json()
+  assert.deepEqual(end.rows.map(row => row.body), ['Note 0'])
+  assert.equal(end.next, null)
+  assert.equal((await get('/threads?before=-1')).status, 400)
+  assert.equal((await get('/threads?q=' + 'x'.repeat(101))).status, 400)
+}
+
+test('search keeps threads together and pagination survives new posts', t => pages(t))
+if (process.env.TEST_MYSQL_URL) {
+  test('MySQL thread search and pagination', t => pages(t, process.env.TEST_MYSQL_URL))
+}
