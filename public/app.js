@@ -23,17 +23,19 @@ function message(post) {
   if (post.parent_id === null) {
     const reply = document.createElement('button')
     reply.textContent = 'Reply'
+    reply.setAttribute('aria-label', 'Reply to ' + post.author)
     reply.onclick = () => compose(post)
     item.append(reply)
   }
   return item
 }
 
-const demo = location.protocol === 'file:'
+const demo = location.protocol === 'file:' || document.documentElement.hasAttribute('data-demo')
 const samples = []
 let next = null
 if (demo) {
   $('header small').textContent = 'Sample data · resets on reload'
+  $('#intro').textContent = 'Try a post or reply with a made-up name. Messages stay in this tab and disappear on reload.'
   function sample(author, body, minutes, parent_id = null) {
     samples.unshift({ id: samples.length + 1, author, body, parent_id,
       posted_at: new Date(Date.now() - minutes * 60000).toISOString() })
@@ -117,6 +119,7 @@ $('form').onsubmit = async event => {
     $('[role=status]').textContent = 'Save unconfirmed. Refresh before trying again.'
   } finally {
     $('main').inert = false
+    $('#body').focus()
   }
 }
 

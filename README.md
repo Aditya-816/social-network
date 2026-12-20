@@ -1,12 +1,16 @@
 # Social Network · Common Room
 
+[Try the live demo](https://common-room-aditya-816.finemeadow256.chatgpt.site) · [Report a bug](https://github.com/Aditya-816/social-network/issues/new?template=bug_report.yml) · [Contribute](CONTRIBUTING.md)
+
+Search for **duplicate** to find a study group through a reply. The public demo uses fictional examples and keeps your changes in the current tab until you reload. No signup or installation is required.
+
 A local community board built with Node.js. Try a conversation in two browser tabs, or use the project to learn how replies reference a post in a relational database.
 
 **Local prototype.** Anyone using the board can type any display name. There are no accounts, moderation tools or access controls. Keep it on your computer and use sample data.
 
 ![Common Room showing two sample posts and a reply](docs/preview.png)
 
-## Try it without installing anything
+## Run the demo offline
 
 1. Use **Code → Download ZIP** on GitHub and extract the folder.
 2. Open `public/index.html` in your browser. Keep the JavaScript and CSS files beside it.
@@ -48,7 +52,7 @@ Create an empty local MySQL 8.4 database and a dedicated user with CREATE, REFER
 
 Run `npm test` for isolated SQLite tests. Set `TEST_MYSQL_URL` only for a disposable MySQL database. The optional integration test writes sample messages there.
 
-See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md). For a useful first contribution, test keyboard navigation in the offline demo or add a test for a search that matches several replies in one conversation.
+See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md). The [issue tracker](https://github.com/Aditya-816/social-network/issues) lists current work. Run `npm run demo` to build the static demo in `dist/` and `npm run browser` to test it with Google Chrome.
 
 ## License
 
