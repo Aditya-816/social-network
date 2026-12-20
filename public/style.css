@@ -14,3 +14,18 @@ input, textarea { display: block; width: 100%; padding: 12px; margin: 6px 0 14px
 button { cursor: pointer; border: none; background: #e0eee7; color: #12543e; padding: 10px 18px; border-radius: 24px; font: 600 14px system-ui }
 #submit { background: #12644c; color: white; margin-left: auto; min-width: 110px }
 button:hover { filter: brightness(.92) }
+main { width: min(92%, 1020px) }
+main > header strong { color: #12644c; font-size: 19px }
+main > header small { background: #e0eee7; border-radius: 12px; padding: 4px 10px; color: #12543e }
+.layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 30px; margin-top: 32px; align-items: start }
+textarea { min-height: 130px }
+.feed h2 { margin: 0 }
+#search { margin: 14px 0 }
+[role=status] { color: #53675f }
+article article { border-left: 3px solid #63ab8e; border-radius: 0 10px 10px 0 }
+article article p { margin-bottom: 0 }
+@media (max-width: 740px) {
+  .layout { display: block }
+  textarea { min-height: 80px }
+  form { margin-bottom: 28px }
+}

@@ -32,6 +32,16 @@ export function board(store) {
         res.writeHead(200, { 'Content-Type': mime + '; charset=utf-8' })
         return res.end(data)
       }
+      if (req.method === 'GET' && req.url.split('?')[0] === '/threads') {
+        const params = new URLSearchParams(req.url.slice('/threads'.length))
+        const term = (params.get('q') ?? '').trim()
+        const before = params.get('before')
+        if (term.length > 100 || (before !== null &&
+            (!/^[1-9][0-9]*$/.test(before) || !Number.isSafeInteger(Number(before))))) {
+          return send(400, 'Invalid search or cursor.')
+        }
+        return send(200, await store.threads(term, Number(before)))
+      }
       if (req.url !== '/messages') return send(404, 'Unknown route.')
       if (req.method === 'GET') return send(200, await store.list())
       if (req.method !== 'POST') return send(405, 'Use GET or POST.')

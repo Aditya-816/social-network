@@ -4,23 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Common Room · Social Network</title>
-  <link rel="stylesheet" href="/style.css">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
 </head>
 <body>
   <main>
     <header><strong>● Common Room</strong><small>Local preview</small></header>
     <h1>Community board</h1>
     <p>Share a project, ask for help or find a study partner.</p>
+    <div class="layout">
     <form>
       <label>Display name<input id="author" required maxlength="40" placeholder="Your name"></label>
       <label id="prompt" for="body">New post</label>
       <textarea id="body" required maxlength="500" rows="3" placeholder="What's on your mind?"></textarea>
       <footer><button id="cancel" type="button" hidden>Cancel reply</button><button id="submit">Post</button></footer>
     </form>
-    <p role="status"></p>
+    <div class="feed">
     <header><h2>Latest posts</h2><button id="refresh">Refresh</button></header>
+    <input id="search" type="search" maxlength="100" aria-label="Search conversations" placeholder="Search names, posts and replies">
+    <p role="status"></p>
     <section aria-label="Posts"></section>
+    <button id="more" hidden>Load older posts</button>
+    </div>
+    </div>
   </main>
 </body>
 </html>

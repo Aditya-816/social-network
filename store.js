@@ -32,6 +32,29 @@ export async function openStore({ mysql, file = 'board.sqlite' } = {}) {
   return {
     close,
     list: () => query('SELECT * FROM messages ORDER BY id DESC'),
+    async threads(term, before) {
+      const filters = ['parent_id IS NULL']
+      const args = []
+      if (before) {
+        filters.push('id < ?')
+        args.push(before)
+      }
+      if (term) {
+        filters.push(`id IN (
+          SELECT COALESCE(parent_id, id) FROM messages
+          WHERE INSTR(LOWER(author), LOWER(?)) > 0 OR INSTR(LOWER(body), LOWER(?)) > 0
+        )`)
+        args.push(term, term)
+      }
+      const roots = await query(`SELECT id FROM messages WHERE ${filters.join(' AND ')}
+        ORDER BY id DESC LIMIT 11`, args)
+      if (!roots.length) return { rows: [], next: null }
+      const ids = roots.slice(0, 10).map(row => row.id)
+      const slots = ids.map(() => '?').join(',')
+      const rows = await query(`SELECT * FROM messages
+        WHERE id IN (${slots}) OR parent_id IN (${slots}) ORDER BY id DESC`, [...ids, ...ids])
+      return { rows, next: roots.length > 10 ? ids.at(-1) : null }
+    },
     async add({ author, body, parent_id = null }) {
       if (parent_id !== null) {
         const rows = await query('SELECT id FROM messages WHERE id = ? AND parent_id IS NULL', [parent_id])

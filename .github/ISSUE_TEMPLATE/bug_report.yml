@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a reproducible problem with the board
+body:
+  - type: markdown
+    attributes:
+      value: "For sensitive reports follow SECURITY.md. Remove passwords, database URLs and private messages."
+  - type: dropdown
+    id: mode
+    attributes:
+      label: How did you open the board?
+      options:
+        - Offline HTML demo
+        - Node.js with SQLite
+        - Node.js with MySQL
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce with sample messages
+      placeholder: "Open the demo, search for duplicate, then click Reply..."
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, operating system and Node version if applicable
