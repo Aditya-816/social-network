@@ -1,0 +1,16 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #f6f6ef; color: #183c33; font: 16px/1.5 system-ui }
+main { width: min(92%, 680px); margin: 32px auto 80px; overflow-wrap: anywhere }
+header, footer { display: flex; align-items: center; justify-content: space-between }
+header:first-child { padding-bottom: 18px; border-bottom: 1px solid #cfd8ce }
+h1 { margin: 32px 0 0; font: bold clamp(32px,6vw,52px) Georgia; letter-spacing: -.04em }
+h2 { font-size: 20px }
+p { margin: 8px 0 16px; white-space: pre-wrap }
+small { color: #53675f; margin-left: 10px }
+form, article { background: white; padding: 22px; border: 1px solid #d9dfd7; border-radius: 18px; margin-bottom: 14px }
+article article { margin: 14px 0 0; background: #f3f8f5; padding: 14px }
+label { font-size: 14px; font-weight: 650 }
+input, textarea { display: block; width: 100%; padding: 12px; margin: 6px 0 14px; font: 16px system-ui; border: 1px solid #becdc5; border-radius: 9px; resize: vertical }
+button { cursor: pointer; border: none; background: #e0eee7; color: #12543e; padding: 10px 18px; border-radius: 24px; font: 600 14px system-ui }
+#submit { background: #12644c; color: white; margin-left: auto; min-width: 110px }
+button:hover { filter: brightness(.92) }
