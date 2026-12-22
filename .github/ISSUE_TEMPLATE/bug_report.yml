@@ -9,6 +9,7 @@ body:
     attributes:
       label: How did you open the board?
       options:
+        - Online browser demo
         - Offline HTML demo
         - Node.js with SQLite
         - Node.js with MySQL

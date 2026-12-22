@@ -9,9 +9,14 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "demo": "node scripts/build-demo.js",
+    "browser": "playwright test e2e"
   },
   "dependencies": {
     "mysql2": "^3.27.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
   }
 }

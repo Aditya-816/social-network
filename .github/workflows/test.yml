@@ -36,3 +36,16 @@ jobs:
         env:
           MYSQL_PUBLIC_KEY_FILE: ${{ runner.temp }}/mysql-public.pem
           TEST_MYSQL_URL: mysql://tester:local_test_only@127.0.0.1:3306/board_test
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run demo
+      - run: npm run browser
