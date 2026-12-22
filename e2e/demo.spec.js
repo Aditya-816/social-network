@@ -40,6 +40,26 @@ test('drafts stay with their thread and cancel restores the new post', async ({ 
   await expect(page.locator('#body')).toHaveValue('Lee reply draft')
 })
 
+test('sending a reply clears only the submitted draft', async ({ page }) => {
+  await page.goto(pathToFileURL(resolve('public/index.html')).href)
+  await page.locator('#body').fill('New post draft')
+  await page.getByRole('button', { name: 'Reply to Mira' }).click()
+  await page.locator('#body').fill('Mira reply draft')
+  await page.getByRole('button', { name: 'Reply to Lee' }).click()
+  await page.locator('#body').fill('Lee reply draft')
+  await page.getByRole('button', { name: 'Reply to Mira' }).click()
+  await expect(page.locator('#body')).toHaveValue('Mira reply draft')
+  await page.getByLabel('Display name').fill('Alex')
+  await page.getByRole('button', { name: 'Send reply' }).click()
+  await expect(page.locator('article article').last()).toContainText('Mira reply draft')
+  await expect(page.locator('#prompt')).toHaveText('New post')
+  await expect(page.locator('#body')).toHaveValue('New post draft')
+  await page.getByRole('button', { name: 'Reply to Lee' }).click()
+  await expect(page.locator('#body')).toHaveValue('Lee reply draft')
+  await page.getByRole('button', { name: 'Reply to Mira' }).click()
+  await expect(page.locator('#body')).toHaveValue('')
+})
+
 test('static demo does not send posts or searches to an API', async ({ page }) => {
   const unexpected = []
   await page.route('**/*', async route => {
