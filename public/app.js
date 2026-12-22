@@ -1,9 +1,15 @@
 const $ = selector => document.querySelector(selector)
 let parent = null
 let revision = 0
+const drafts = new Map()
+const draftKey = target => target === null ? 'new' : 'reply-' + target
 
 function compose(post) {
+  const draft = $('#body').value
+  if (draft.trim()) drafts.set(draftKey(parent), draft)
+  else drafts.delete(draftKey(parent))
   parent = post?.id ?? null
+  $('#body').value = drafts.get(draftKey(parent)) ?? ''
   $('#prompt').textContent = post ? 'Reply to ' + post.author : 'New post'
   $('#submit').textContent = post ? 'Send reply' : 'Post'
   $('#cancel').hidden = !post
