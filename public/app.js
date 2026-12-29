@@ -16,7 +16,22 @@ function compose(post) {
   $('#body').focus()
 }
 
-function message(post) {
+function exportThread(root, replies) {
+  const rows = [root, ...replies].map(({ id, parent_id, author, body, posted_at }) =>
+    ({ id, parent_id, author, body, posted_at }))
+  const blob = new Blob([JSON.stringify({ version: 1, rows }, null, 2) + '\n'],
+    { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = 'common-room-thread-' + root.id + '.json'
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+function message(post, replies = []) {
   const item = document.createElement('article')
   item.id = 'message-' + post.id
   const name = document.createElement('strong')
@@ -31,7 +46,15 @@ function message(post) {
     reply.textContent = 'Reply'
     reply.setAttribute('aria-label', 'Reply to ' + post.author)
     reply.onclick = () => compose(post)
-    item.append(reply)
+    const actions = document.createElement('div')
+    actions.className = 'thread-actions'
+    const download = document.createElement('button')
+    download.textContent = 'Export JSON'
+    download.setAttribute('aria-label', 'Export conversation by ' + post.author + ' as JSON')
+    download.title = 'Download this post and its replies, including names and messages'
+    download.onclick = () => exportThread(post, replies)
+    actions.append(reply, download)
+    item.append(actions)
   }
   return item
 }
@@ -78,11 +101,18 @@ async function refresh(cursor = null) {
     next = following
     $('#more').hidden = next === null
     const posts = new Map()
-    for (const row of rows) {
-      if (row.parent_id === null) posts.set(row.id, message(row))
+    const replies = new Map()
+    for (const row of [...rows].reverse()) {
+      if (row.parent_id === null) continue
+      if (!replies.has(row.parent_id)) replies.set(row.parent_id, [])
+      replies.get(row.parent_id).push(row)
     }
-    for (const row of rows.reverse()) {
-      if (row.parent_id !== null) posts.get(row.parent_id)?.append(message(row))
+    for (const row of rows) {
+      if (row.parent_id !== null) continue
+      const children = replies.get(row.id) ?? []
+      const article = message(row, children)
+      article.append(...children.map(child => message(child)))
+      posts.set(row.id, article)
     }
     if (!cursor) $('section').replaceChildren()
     $('section').append(...posts.values())

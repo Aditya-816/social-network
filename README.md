@@ -4,7 +4,9 @@
 
 Search for **duplicate** to find a study group through a reply. The public demo uses fictional examples and keeps your changes in the current tab until you reload. No signup or installation is required.
 
-A local community board built with Node.js. Try a conversation in two browser tabs, or use the project to learn how replies reference a post in a relational database.
+A small, local-first community board and hands-on database teaching project. Use the same application with SQLite or MySQL to explore relational self-joins, parameterized queries, cursor pagination and search without a cloud account.
+
+**For learners and educators:** start with the [relational database lab](docs/database-lab.md), which includes SQL exercises, expected results and a portable JSON conversation dataset.
 
 **Local prototype.** Anyone using the board can type any display name. There are no accounts, moderation tools or access controls. Keep it on your computer and use sample data.
 
@@ -39,6 +41,10 @@ SQLite stores messages in `board.sqlite` in the working directory. A warning abo
 ## Use MySQL instead
 
 Create an empty local MySQL 8.4 database and a dedicated user with CREATE, REFERENCES, INSERT and SELECT privileges on that database. Set the environment variable `MYSQL_URL` before starting the server. Use the format `mysql://USER:PASSWORD@127.0.0.1:3306/DB_NAME` with URL-encoded credentials. For MySQL password authentication, set `MYSQL_PUBLIC_KEY_FILE` to the path of a trusted copy of the local MySQL server’s `public_key.pem`. Copy it directly from your database installation. Keep credentials out of Git. The app creates its messages table on first start. Switching databases does not copy posts.
+
+## Export a conversation
+
+Select **Export JSON** on a post to download its root and replies, ordered oldest reply first. This works in the offline demo and local server. The versioned JSON contains names, message text, IDs and timestamps; share only fictional data or data you have permission to share. It exports one conversation, not the entire board.
 
 ## How it works
 

@@ -8,17 +8,18 @@ The HTTP handlers live in server.js, the database adapters in store.js and the b
 
 ## Try a first contribution
 
-- [Add a test for multiple matching replies](https://github.com/Aditya-816/social-network/issues/3) if you are comfortable with JavaScript assertions.
-- [Keep unsent drafts separate](https://github.com/Aditya-816/social-network/issues/4) if you want to work on browser state.
+- Work through the [database lab](docs/database-lab.md) and report any unclear steps or unexpected results.
+- Test the JSON export with multiple replies, special characters and keyboard navigation.
+- Check the [open issue tracker](https://github.com/Aditya-816/social-network/issues) before proposing a code change.
 
-Check whether the issue is still open before starting. Describe the behavior you reproduced and how you verified your change. To run the browser tests, install Google Chrome and run the following after npm ci.
+Do not reopen completed tasks simply to contribute. Describe the behavior you reproduced and how you verified your change. To run the browser tests, install Google Chrome and run the following after npm ci.
 
 ```sh
 npm run demo
 npm run browser
 ```
 
-The first command builds a static copy in dist/. The second runs Playwright against the offline and static demos. CI also runs the database tests against a disposable MySQL instance.
+The first command builds a static copy in dist/. The second runs Playwright against the offline and static demos, including the export flow. CI also runs the database tests against a disposable MySQL instance.
 
 ## Test without writing code
 
